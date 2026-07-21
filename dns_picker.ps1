@@ -10,12 +10,16 @@ $servers = @(
     @{ip='4.2.2.1';         alt='4.2.2.2';           name='Level3'},
     @{ip='156.154.70.1';    alt='156.154.71.1';      name='Neustar'},
     @{ip='45.90.28.230';    alt='45.90.30.230';      name='NextDNS'},
-    @{ip='76.76.2.0';       alt='76.76.10.0';        name='ControlD'}
+    @{ip='76.76.2.0';       alt='76.76.10.0';        name='ControlD'},
+    @{ip='83.220.169.155';  alt='83.220.169.156';    name='Comss (CIS)'},
+    @{ip='185.222.222.222'; alt='45.11.45.11';       name='DNS.SB'}
 )
+
+$testHost = 'discord.com'
 
 function Run-Test {
     Write-Host ""
-    Write-Host "  Testing $($servers.Count) DNS servers..." -ForegroundColor Cyan
+    Write-Host "  Testing $($servers.Count) DNS servers on [$testHost]..." -ForegroundColor Cyan
 
     $results = @()
     foreach ($s in $servers) {
@@ -23,7 +27,7 @@ function Run-Test {
             $times = @()
             for ($r = 0; $r -lt 3; $r++) {
                 $t = [Diagnostics.Stopwatch]::StartNew()
-                Resolve-DnsName discord.com -Server $s.ip -Type A -ErrorAction Stop | Out-Null
+                Resolve-DnsName $testHost -Server $s.ip -Type A -ErrorAction Stop | Out-Null
                 $t.Stop()
                 $times += $t.ElapsedMilliseconds
             }
@@ -58,10 +62,17 @@ $results = Run-Test
 
 while ($true) {
     Write-Host ""
-    Write-Host "  [R] Retest  |  [1-$($results.Count)] Pick server  |  ENTER = fastest ($($results[0].server.name))" -ForegroundColor Cyan
+    Write-Host "  [R] Retest  |  [D] Change test host ($testHost)  |  [1-$($results.Count)] Pick server  |  ENTER = fastest ($($results[0].server.name))" -ForegroundColor Cyan
     $choice = Read-Host "  Choose"
 
     if ($choice -eq 'r' -or $choice -eq 'R') {
+        $results = Run-Test
+        continue
+    }
+
+    if ($choice -eq 'd' -or $choice -eq 'D') {
+        $h = Read-Host "  Test host (blank = discord.com)"
+        if ([string]::IsNullOrWhiteSpace($h)) { $testHost = 'discord.com' } else { $testHost = $h.Trim() }
         $results = Run-Test
         continue
     }

@@ -48,9 +48,13 @@ echo   [9]  ALT9   hostfakesplit + ts            ^<-- RU working
 echo   [10] ALT10  fake + ts + 4pda payload
 echo   [11] ALT11  fake,multisplit seqovl=681/664
 echo   [12] ALT12  mixed hostfakesplit+multisplit
+echo   [13] ALT13  seqovl=675 + soft voice autottl  ^<-- DNR 2025
+echo   [14] ALT14  fakedsplit rnd/dupsid sni=vk.me   ^<-- newest fix
 echo   [S]  SIMPLE FAKE  basic fake only
 echo.
-set /p CHOICE=Choose [1-12, S, or ENTER for last]:
+echo   [G]  STOP winws  troubleshoot: kill bypass if a game won't launch
+echo.
+set /p CHOICE=Choose [1-14, S, G, or ENTER for last]:
 
 if "%CHOICE%"=="" (
     if not "%SAVED%"=="" ( set CHOICE=%SAVED% ) else ( goto menu )
@@ -71,6 +75,9 @@ if /i "%CHOICE%"=="9"  goto s9
 if /i "%CHOICE%"=="10" goto s10
 if /i "%CHOICE%"=="11" goto s11
 if /i "%CHOICE%"=="12" goto s12
+if /i "%CHOICE%"=="13" goto s13
+if /i "%CHOICE%"=="14" goto s14
+if /i "%CHOICE%"=="g"  goto sG
 if /i "%CHOICE%"=="s"  goto sS
 echo Unknown choice.
 timeout /t 1 /nobreak >nul
@@ -135,6 +142,37 @@ goto done
 echo Starting ALT12 (mixed hostfakesplit+multisplit)...
 start "zapret: s12" /min "winws.exe" --wf-tcp=80,443,2053,2083,2087,2096,8443,%GF% --wf-udp=443,19294-19344,50000-50100,%GF% --filter-udp=443 --hostlist="%LISTS%list-general.txt" --hostlist-exclude="%LISTS%list-exclude.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake --dpi-desync-repeats=11 --dpi-desync-fake-quic="%BIN%quic_initial_www_google_com.bin" --new --filter-udp=19294-19344,50000-50100 --filter-l7=discord,stun --dpi-desync=fake --dpi-desync-fake-discord="%BIN%stun.bin" --dpi-desync-fake-discord="%BIN%quic_initial_dbankcloud_ru.bin" --dpi-desync-fake-stun="%BIN%quic_initial_dbankcloud_ru.bin" --dpi-desync-repeats=3 --new --filter-tcp=2053,2083,2087,2096,8443 --hostlist-domains=discord.media --dpi-desync=fake,multisplit --dpi-desync-split-seqovl=681 --dpi-desync-split-pos=1 --dpi-desync-fooling=ts --dpi-desync-repeats=8 --dpi-desync-split-seqovl-pattern="%BIN%tls_clienthello_www_google_com.bin" --dpi-desync-fake-tls="%BIN%tls_clienthello_www_google_com.bin" --new --filter-tcp=443 --hostlist="%LISTS%list-google.txt" --ip-id=zero --dpi-desync=hostfakesplit --dpi-desync-fooling=ts --dpi-desync-hostfakesplit-mod=host=www.google.com --new --filter-tcp=80,443 --hostlist="%LISTS%list-general.txt" --hostlist-exclude="%LISTS%list-exclude.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake,multisplit --dpi-desync-split-seqovl=664 --dpi-desync-split-pos=1 --dpi-desync-fooling=ts --dpi-desync-repeats=8 --dpi-desync-split-seqovl-pattern="%BIN%tls_clienthello_max_ru.bin" --dpi-desync-fake-tls="%BIN%stun.bin" --dpi-desync-fake-tls="%BIN%tls_clienthello_max_ru.bin" --new --filter-udp=443 --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake --dpi-desync-repeats=11 --dpi-desync-fake-quic="%BIN%quic_initial_www_google_com.bin" --new --filter-tcp=80,443,8443 --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake,multisplit --dpi-desync-split-seqovl=664 --dpi-desync-split-pos=1 --dpi-desync-fooling=ts --dpi-desync-repeats=8 --dpi-desync-split-seqovl-pattern="%BIN%tls_clienthello_max_ru.bin" --dpi-desync-fake-tls="%BIN%stun.bin" --dpi-desync-fake-tls="%BIN%tls_clienthello_max_ru.bin" --new --filter-tcp=%GF% --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake,multisplit --dpi-desync-any-protocol=1 --dpi-desync-cutoff=n4 --dpi-desync-split-seqovl=664 --dpi-desync-split-pos=1 --dpi-desync-fooling=ts --dpi-desync-repeats=8 --dpi-desync-split-seqovl-pattern="%BIN%tls_clienthello_max_ru.bin" --dpi-desync-fake-tls="%BIN%stun.bin" --dpi-desync-fake-tls="%BIN%tls_clienthello_max_ru.bin" --new --filter-udp=%GF% --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake --dpi-desync-repeats=10 --dpi-desync-any-protocol=1 --dpi-desync-fake-unknown-udp="%BIN%quic_initial_dbankcloud_ru.bin" --dpi-desync-cutoff=n4
 goto done
+
+:s13
+echo Starting ALT13 (seqovl=675 + soft voice autottl - DNR 2025)...
+start "zapret: s13" /min "winws.exe" --wf-tcp=80,443,2053,2083,2087,2096,8443,%GF% --wf-udp=443,19294-19344,50000-50100,%GF% --filter-udp=443 --hostlist="%LISTS%list-general.txt" --hostlist-exclude="%LISTS%list-exclude.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake --dpi-desync-repeats=6 --dpi-desync-fake-quic="%BIN%quic_initial_www_google_com.bin" --new --filter-udp=19294-19344,50000-50100 --filter-l7=discord,stun --dpi-desync=fake --dpi-desync-fake-discord="%BIN%quic_initial_dbankcloud_ru.bin" --dpi-desync-fake-stun="%BIN%quic_initial_dbankcloud_ru.bin" --dpi-desync-repeats=2 --dpi-desync-autottl=2 --new --filter-tcp=2053,2083,2087,2096,8443 --hostlist-domains=discord.media --dpi-desync=multisplit --dpi-desync-split-seqovl=675 --dpi-desync-split-pos=1 --dpi-desync-split-seqovl-pattern="%BIN%tls_clienthello_www_google_com.bin" --new --filter-tcp=443 --hostlist="%LISTS%list-google.txt" --ip-id=zero --dpi-desync=multisplit --dpi-desync-split-seqovl=675 --dpi-desync-split-pos=1 --dpi-desync-split-seqovl-pattern="%BIN%tls_clienthello_www_google_com.bin" --new --filter-tcp=80,443 --hostlist="%LISTS%list-general.txt" --hostlist-exclude="%LISTS%list-exclude.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=multisplit --dpi-desync-split-seqovl=675 --dpi-desync-split-pos=1 --dpi-desync-split-seqovl-pattern="%BIN%tls_clienthello_www_google_com.bin" --new --filter-udp=443 --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake --dpi-desync-repeats=6 --dpi-desync-fake-quic="%BIN%quic_initial_www_google_com.bin" --new --filter-tcp=80,443,8443 --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=multisplit --dpi-desync-split-seqovl=675 --dpi-desync-split-pos=1 --dpi-desync-split-seqovl-pattern="%BIN%tls_clienthello_www_google_com.bin" --new --filter-tcp=%GF% --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=multisplit --dpi-desync-any-protocol=1 --dpi-desync-cutoff=n3 --dpi-desync-split-seqovl=675 --dpi-desync-split-pos=1 --dpi-desync-split-seqovl-pattern="%BIN%tls_clienthello_www_google_com.bin" --new --filter-udp=%GF% --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake --dpi-desync-repeats=10 --dpi-desync-autottl=2 --dpi-desync-any-protocol=1 --dpi-desync-fake-unknown-udp="%BIN%quic_initial_dbankcloud_ru.bin" --dpi-desync-cutoff=n2
+goto done
+
+:s14
+echo Starting ALT14 (fakedsplit rnd/dupsid sni=vk.me - newest fix)...
+start "zapret: s14" /min "winws.exe" --wf-tcp=80,443,2053,2083,2087,2096,8443,%GF% --wf-udp=443,19294-19344,50000-50100,%GF% --filter-udp=443 --hostlist="%LISTS%list-general.txt" --hostlist-exclude="%LISTS%list-exclude.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake --dpi-desync-repeats=6 --dpi-desync-fake-quic="%BIN%quic_initial_www_google_com.bin" --new --filter-udp=19294-19344,50000-50100 --filter-l7=discord,stun --dpi-desync=fake --dpi-desync-fake-discord="%BIN%quic_initial_dbankcloud_ru.bin" --dpi-desync-fake-stun="%BIN%quic_initial_dbankcloud_ru.bin" --dpi-desync-repeats=2 --dpi-desync-autottl=2 --new --filter-tcp=2053,2083,2087,2096,8443 --hostlist-domains=discord.media --dpi-desync=fake,fakedsplit --dpi-desync-split-pos=1 --dpi-desync-fooling=badseq --dpi-desync-badseq-increment=0 --dpi-desync-badack-increment=1 --dpi-desync-repeats=8 --dpi-desync-fakedsplit-pattern=0x00 --dpi-desync-fake-tls-mod=rnd,dupsid,sni=vk.me --new --filter-tcp=443 --hostlist="%LISTS%list-google.txt" --ip-id=zero --dpi-desync=fake,fakedsplit --dpi-desync-split-pos=1 --dpi-desync-fooling=badseq --dpi-desync-badseq-increment=0 --dpi-desync-badack-increment=1 --dpi-desync-repeats=8 --dpi-desync-fakedsplit-pattern=0x00 --dpi-desync-fake-tls-mod=rnd,dupsid,sni=vk.me --new --filter-tcp=80,443 --hostlist="%LISTS%list-general.txt" --hostlist-exclude="%LISTS%list-exclude.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake,fakedsplit --dpi-desync-split-pos=1 --dpi-desync-fooling=badseq --dpi-desync-badseq-increment=0 --dpi-desync-badack-increment=1 --dpi-desync-repeats=8 --dpi-desync-fakedsplit-pattern=0x00 --dpi-desync-fake-tls-mod=rnd,dupsid,sni=vk.me --dpi-desync-fake-http="%BIN%tls_clienthello_max_ru.bin" --new --filter-udp=443 --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake --dpi-desync-repeats=6 --dpi-desync-fake-quic="%BIN%quic_initial_www_google_com.bin" --new --filter-tcp=80,443,8443 --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake,fakedsplit --dpi-desync-split-pos=1 --dpi-desync-fooling=badseq --dpi-desync-badseq-increment=0 --dpi-desync-badack-increment=1 --dpi-desync-repeats=8 --dpi-desync-fakedsplit-pattern=0x00 --dpi-desync-fake-tls-mod=rnd,dupsid,sni=vk.me --dpi-desync-fake-http="%BIN%tls_clienthello_max_ru.bin" --new --filter-tcp=%GF% --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake,fakedsplit --dpi-desync-any-protocol=1 --dpi-desync-cutoff=n3 --dpi-desync-split-pos=1 --dpi-desync-fooling=badseq --dpi-desync-badseq-increment=0 --dpi-desync-badack-increment=1 --dpi-desync-repeats=8 --dpi-desync-fakedsplit-pattern=0x00 --dpi-desync-fake-tls-mod=rnd,dupsid,sni=vk.me --dpi-desync-fake-http="%BIN%tls_clienthello_max_ru.bin" --new --filter-udp=%GF% --ipset="%LISTS%ipset-all.txt" --ipset-exclude="%LISTS%ipset-exclude.txt" --dpi-desync=fake --dpi-desync-repeats=10 --dpi-desync-autottl=2 --dpi-desync-any-protocol=1 --dpi-desync-fake-unknown-udp="%BIN%quic_initial_dbankcloud_ru.bin" --dpi-desync-cutoff=n2
+goto done
+
+:sG
+echo.
+echo Stopping winws / WinDivert...
+taskkill /IM winws.exe /F >nul 2>&1
+sc stop WinDivert >nul 2>&1
+sc stop WinDivert64 >nul 2>&1
+timeout /t 1 /nobreak >nul
+tasklist /FI "IMAGENAME eq winws.exe" | find /I "winws.exe" >nul
+if %errorlevel%==0 (
+    echo [ERROR] winws.exe still running.
+) else (
+    echo [OK] bypass stopped. DNS stays as set. Launch the game now.
+)
+echo.
+echo If the game launches now but not with the bypass on - the strategy
+echo conflicts with the anti-cheat. Try ALT13 or a lighter ALT, or keep
+echo the bypass off while playing (DNS alone still helps game ping).
+echo.
+pause
+goto end
 
 :sS
 echo Starting SIMPLE FAKE (basic fake+ts)...
