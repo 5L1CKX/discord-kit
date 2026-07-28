@@ -1,5 +1,7 @@
 # Рантайм-состояние
 strategy.txt
+gamefilter.txt
+system-state.json
 
 # Мусор ОС
 Thumbs.db
